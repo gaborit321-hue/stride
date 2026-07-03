@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>STRIDE — Carte de running</title>
+<meta name="theme-color" content="#0A0A0B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="STRIDE">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ ÉCRAN DÉPART ============ -->
+<section class="screen active" id="screen-start">
+  <div class="content">
+    <div class="eyebrow" id="today-date">Aujourd'hui</div>
+    <h1>Nouvelle sortie</h1>
+    <div class="chips">
+      <button class="chip active" data-goal="free">Libre</button>
+      <button class="chip" data-goal="distance">Distance</button>
+      <button class="chip" data-goal="time">Durée</button>
+    </div>
+    <div class="map-preview" id="preview-map">
+      <div class="gps-badge"><span class="dot-green"></span> GPS prêt</div>
+    </div>
+    <div class="start-wrap">
+      <button class="start-btn" id="start-btn">
+        <span class="go">GO</span>
+        <span class="go-sub">DÉMARRER</span>
+      </button>
+    </div>
+  </div>
+  <nav class="tabbar">
+    <button class="tab active" data-target="screen-start">Accueil</button>
+    <button class="tab" data-target="screen-live" data-icon="map">Carte</button>
+    <button class="tab" data-target="screen-history" data-icon="activity">Activités</button>
+    <button class="tab" data-target="screen-profile" data-icon="person">Profil</button>
+  </nav>
+</section>
+
+<!-- ============ ÉCRAN CARTE LIVE ============ -->
+<section class="screen immersive" id="screen-live">
+  <div id="live-map"></div>
+  <div class="rec-pill" id="rec-pill"><span class="rec-dot"></span> ENREGISTREMENT</div>
+  <div class="live-sheet">
+    <div class="grabber"></div>
+    <div class="hero-stat">
+      <div class="lbl">Distance</div>
+      <div class="big"><span id="live-distance">0.00</span><span class="unit">km</span></div>
+    </div>
+    <div class="triple">
+      <div><div class="lbl">Allure</div><div class="val"><span id="live-pace">--:--</span><span class="sm"> /km</span></div></div>
+      <div class="divider"></div>
+      <div><div class="lbl">Durée</div><div class="val" id="live-time">0:00</div></div>
+      <div class="divider"></div>
+      <div><div class="lbl">Vitesse</div><div class="val"><span id="live-speed">0.0</span><span class="sm"> km/h</span></div></div>
+    </div>
+    <div class="controls">
+      <button class="ctrl-pause" id="pause-btn" aria-label="Pause">
+        <svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button class="ctrl-stop" id="stop-btn">
+        <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg>
+        <span>TERMINER</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÉCRAN RÉSUMÉ ============ -->
+<section class="screen" id="screen-summary">
+  <div class="content scroll">
+    <div class="sum-head">
+      <button class="icon-btn" data-target="screen-history" aria-label="Retour">
+        <svg viewBox="0 0 24 24"><path d="M15 5 L8 12 L15 19"/></svg>
+      </button>
+      <div class="sum-title"><div class="t" id="sum-name">Sortie</div><div class="d" id="sum-date"></div></div>
+      <div style="width:24px"></div>
+    </div>
+    <div class="eyebrow">Distance totale</div>
+    <div class="hero-distance"><span id="sum-distance">0.00</span><span class="unit">km</span></div>
+    <div class="trace-card" id="summary-map"></div>
+    <div class="stat-grid">
+      <div class="cell"><div class="lbl">Allure moy.</div><div class="v" id="sum-pace">--:--</div></div>
+      <div class="cell"><div class="lbl">Durée</div><div class="v" id="sum-time">0:00</div></div>
+      <div class="cell"><div class="lbl">Dénivelé</div><div class="v" id="sum-elev">0<span class="sm"> m</span></div></div>
+      <div class="cell"><div class="lbl">Calories</div><div class="v" id="sum-cal">0<span class="sm"> kcal</span></div></div>
+      <div class="cell"><div class="lbl">Vitesse moy.</div><div class="v" id="sum-speed">0.0<span class="sm"> km/h</span></div></div>
+      <div class="cell"><div class="lbl">Meilleur km</div><div class="v accent" id="sum-best">--:--</div></div>
+    </div>
+    <button class="save-btn" data-target="screen-history">Enregistrer la sortie</button>
+  </div>
+</section>
+
+<!-- ============ ÉCRAN HISTORIQUE ============ -->
+<section class="screen" id="screen-history">
+  <div class="content scroll">
+    <h1>Activités</h1>
+    <div class="week-card">
+      <div class="lbl light">Cette semaine</div>
+      <div class="week-stats">
+        <div><div class="n" id="wk-km">0.0</div><div class="s">km</div></div>
+        <div><div class="n" id="wk-runs">0</div><div class="s">sorties</div></div>
+        <div><div class="n" id="wk-time">0:00</div><div class="s">temps</div></div>
+        <div><div class="n accent" id="wk-pace">--:--</div><div class="s">allure</div></div>
+      </div>
+    </div>
+    <div id="history-list" class="history-list"></div>
+    <div id="history-empty" class="empty">Aucune sortie pour l'instant.<br>Appuie sur <b>GO</b> pour démarrer.</div>
+  </div>
+  <nav class="tabbar">
+    <button class="tab" data-target="screen-start">Accueil</button>
+    <button class="tab" data-target="screen-live" data-icon="map">Carte</button>
+    <button class="tab active" data-target="screen-history" data-icon="activity">Activités</button>
+    <button class="tab" data-target="screen-profile" data-icon="person">Profil</button>
+  </nav>
+</section>
+
+<!-- ============ ÉCRAN PROFIL ============ -->
+<section class="screen" id="screen-profile">
+  <div class="content scroll">
+    <div class="profile-head">
+      <div class="avatar" id="avatar">C</div>
+      <div class="who"><div class="name" id="profile-name">Camille</div><div class="since">Coureur depuis 2024</div></div>
+    </div>
+    <div class="goal-card">
+      <div class="ring">
+        <svg viewBox="0 0 128 128">
+          <circle cx="64" cy="64" r="54" fill="none" stroke="#F0F0F2" stroke-width="13"/>
+          <circle id="ring-arc" cx="64" cy="64" r="54" fill="none" stroke="#1650FF" stroke-width="13" stroke-linecap="round" stroke-dasharray="339.3" stroke-dashoffset="339.3" transform="rotate(-90 64 64)"/>
+        </svg>
+        <div class="ring-mid"><span id="goal-pct">0%</span><small>objectif</small></div>
+      </div>
+      <div class="goal-info">
+        <div class="lbl">Objectif hebdo</div>
+        <div class="goal-num"><span id="goal-done">0</span> <small>/ <span id="goal-total">40</span> km</small></div>
+        <div class="goal-remain">Plus que <b id="goal-remain">40 km</b> cette semaine.</div>
+        <button class="edit-goal" id="edit-goal">Modifier l'objectif</button>
+      </div>
+    </div>
+    <div class="totals">
+      <div class="tcell"><div class="n" id="tot-km">0</div><div class="s">km au total</div></div>
+      <div class="tcell"><div class="n" id="tot-runs">0</div><div class="s">sorties</div></div>
+      <div class="tcell"><div class="n" id="tot-elev">0</div><div class="s">m de D+</div></div>
+    </div>
+    <div class="streak-card">
+      <div class="flame">🔥</div>
+      <div class="flex1"><div class="t">Série en cours</div><div class="d"><span id="streak-weeks">0</span> semaines d'affilée</div></div>
+      <div class="big" id="streak-n">0</div>
+    </div>
+  </div>
+  <nav class="tabbar">
+    <button class="tab" data-target="screen-start">Accueil</button>
+    <button class="tab" data-target="screen-live" data-icon="map">Carte</button>
+    <button class="tab" data-target="screen-history" data-icon="activity">Activités</button>
+    <button class="tab active" data-target="screen-profile" data-icon="person">Profil</button>
+  </nav>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
